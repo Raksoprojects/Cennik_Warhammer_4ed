@@ -36,10 +36,21 @@ class Stan {
   get d(): Dane { return this.wynik.d; }
   get wlasne() { return JSON.stringify($state.snapshot(this.ust)) !== JSON.stringify(pusteUstawienia()); }
 
-  ustaw(nowe: any) { this.ust = nowe; pisz(KLUCZ_UST, nowe); }
+  // Wywoływane po każdym zapisie ustawień albo kupców (synchronizacja, patrz chmura.ts).
+  poZapisie: (() => void) | null = null;
+
+  ustaw(nowe: any) { this.ust = nowe; pisz(KLUCZ_UST, nowe); this.poZapisie?.(); }
   // Zmiana w miejscu na kopii: stan.zmienUst(u => { u.mnozniki.bron = 2.5; })
   zmienUst(fn: (u: any) => void) { const u = structuredClone($state.snapshot(this.ust)); fn(u); this.ustaw(u); }
   przywrocUst() { this.ustaw(pusteUstawienia()); try { localStorage.removeItem(KLUCZ_UST); } catch { /* brak dostępu */ } }
+
+  migawka() { return { ust: $state.snapshot(this.ust) as any, kupcy: $state.snapshot(this.kupcy) as any[] }; }
+  // Dane z innego urządzenia; ust = null oznacza ustawienia domyślne.
+  zChmury(ust: any, kupcy: any[]) {
+    this.ust = ust ?? pusteUstawienia(); this.kupcy = kupcy;
+    if (ust) pisz(KLUCZ_UST, ust); else try { localStorage.removeItem(KLUCZ_UST); } catch { /* brak dostępu */ }
+    pisz(KLUCZ_KUPCY, kupcy);
+  }
 
   kupiec(uid: string) { return this.kupcy.find(k => k.uid === uid); }
   zapiszKupca(K: any) {
@@ -47,6 +58,7 @@ class Stan {
     this.kupcy = i < 0 ? [...this.kupcy, k] : this.kupcy.map((x, j) => j === i ? k : x);
     pisz(KLUCZ_KUPCY, this.kupcy);
     this.znaczniki = { ...this.znaczniki, zmiana: Date.now() }; pisz(KLUCZ_ZNACZNIKI, this.znaczniki);
+    this.poZapisie?.();
   }
   // Przypomnienie o eksporcie bazy kupców: są zmiany od ostatniego eksportu, minął tydzień, a dymek nie był zamknięty od 3 dni.
   znaczniki = $state<{ zmiana?: number; eksport?: number; odlozone?: number }>(czytaj(KLUCZ_ZNACZNIKI, {}));
@@ -57,12 +69,12 @@ class Stan {
   }
   zapisanoEksport() { this.znaczniki = { ...this.znaczniki, eksport: Date.now() }; pisz(KLUCZ_ZNACZNIKI, this.znaczniki); }
   odlozPrzypomnienie() { this.znaczniki = { ...this.znaczniki, odlozone: Date.now() }; pisz(KLUCZ_ZNACZNIKI, this.znaczniki); }
-  usunKupca(uid: string) { this.kupcy = this.kupcy.filter(k => k.uid !== uid); pisz(KLUCZ_KUPCY, this.kupcy); }
+  usunKupca(uid: string) { this.kupcy = this.kupcy.filter(k => k.uid !== uid); pisz(KLUCZ_KUPCY, this.kupcy); this.poZapisie?.(); }
   // Import pliku: kupcy o tym samym uid są zastępowani, reszta dopisana.
   importujKupcow(lista: any[]) {
     const m = new Map(this.kupcy.map(k => [k.uid, k]));
     for (const k of lista) if (k?.uid && Array.isArray(k.towar)) m.set(k.uid, k);
-    this.kupcy = [...m.values()]; pisz(KLUCZ_KUPCY, this.kupcy);
+    this.kupcy = [...m.values()]; pisz(KLUCZ_KUPCY, this.kupcy); this.poZapisie?.();
   }
 
   idz(hash: string) { location.hash = hash; }

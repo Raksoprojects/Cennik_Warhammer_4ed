@@ -30,6 +30,7 @@ Zakładki:
 | Osady | lista osad z filtrem; karta osady: typ, zamożność, strefa, mnożnik, limit, sytuacja domyślna, specjalności, ceny kategorii; nowe osady i sytuacje MG, edycja sytuacji. |
 | Edycja cen | preset, mnożniki klas i kategorii, ceny pozycji, nowe pozycje MG, marże kupców, rynek i upływ czasu, spójność, JSON / eksport / import. |
 | Zasady i tabele | wzór ceny, marże, osady, sytuacje, macierz rynku, zasady domowe, audyt profesji, źródła historyczne. |
+| Synchronizacja | kupcy, Edycja cen oraz osady i sytuacje MG na wszystkich Twoich urządzeniach, zaszyfrowane na GitHubie ([instrukcja](https://github.com/Raksoprojects/Kompedium_zasad_WFRP/blob/main/docs/SYNCHRONIZACJA.md)). |
 
 Kod: `src/silnik.js` (ceny, generator), `src/kupcy_trwali.js` (zapisany kupiec: wycena na żywo, edycja, czas, zamówienia),
 `src/spojnosc.js` (testy cennika), `src/lib/` (stan, formatowanie), `src/widoki/`, `src/komponenty/`.

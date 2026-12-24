@@ -33,7 +33,7 @@
   <label class="chip" style="display:inline-flex;align-items:center;min-height:44px">Import z pliku<input type="file" accept=".json,application/json" hidden onchange={importuj} /></label>
 </div>
 {#if msg}<div class="komunikat">{msg}</div>{/if}
-<p class="male drugi">Baza jest w tej przeglądarce. Między telefonem a komputerem przenosisz ją eksportem i importem pliku.</p>
+<p class="male drugi">Baza jest w tej przeglądarce. Na inne urządzenia przenosi ją <a href="#synchronizacja">synchronizacja</a> albo eksport i import pliku.</p>
 
 {#each grupy as [g, lista] (g)}
   <details class="sekcja" open>

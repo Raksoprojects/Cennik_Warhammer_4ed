@@ -172,6 +172,10 @@ W aplikacji: ustawienia z pliku są domyślne; panel MG trzyma własną kopię w
 (klucz `skarbiec-ustawienia-v5`, zawsze w `try/catch`), eksportuje ją do pliku w tym samym formacie
 i importuje z pliku. „Przywróć domyślne” czyści kopię z przeglądarki.
 
+Synchronizacja (`src/lib/synchronizacja.ts`, `src/lib/chmura.ts`) wysyła ustawienia MG i każdego zapisanego kupca jako
+osobną pozycję do zaszyfrowanego pliku na GitHubie. Każdy zapis tych danych w `stan.svelte.ts` musi wywołać `poZapisie`.
+`synchronizacja.ts` i `PanelSynchronizacji.svelte` są identyczne w Generator_NPC i Program_postac_GUI – zmieniaj we wszystkich trzech.
+
 ---
 
 ## 9. Decyzje, które już zapadły (i dlaczego) — nie otwierać ich na nowo

@@ -8,11 +8,15 @@
   import EdycjaCen from './widoki/EdycjaCen.svelte';
   import Tabele from './widoki/Tabele.svelte';
   import Osady from './widoki/Osady.svelte';
+  import WidokSynchronizacji from './widoki/Synchronizacja.svelte';
+  import { sync } from './lib/chmura';
+
+  void sync.start();
 
   const WIDOKI = [
     ['cennik', 'Cennik', Cennik], ['kupcy', 'Kupcy', Kupcy], ['zamowienie', 'Zamówienie', Zamowienie],
     ['zarobki', 'Zarobki', Zarobki], ['czynsze', 'Czynsze', Czynsze], ['osady', 'Osady', Osady], ['edycja', 'Edycja cen', EdycjaCen],
-    ['tabele', 'Zasady i tabele', Tabele],
+    ['tabele', 'Zasady i tabele', Tabele], ['synchronizacja', 'Synchronizacja', WidokSynchronizacji],
   ] as const;
   const biezacy = $derived(WIDOKI.find(w => w[0] === stan.trasa.widok) ?? WIDOKI[0]);
   const Widok = $derived(biezacy[2]);
@@ -33,7 +37,10 @@
   {#if stan.wynik.blad}<div class="komunikat zly">Błąd w ustawieniach MG: {stan.wynik.blad}. Pokazuję cennik domyślny.</div>{/if}
   <Widok />
 </main>
-{#if stan.przypomnijEksport}
+{#if $sync.konflikt || $sync.blad}
+  <div class="komunikat nie-drukuj" role="status">Synchronizacja: {$sync.tekst} <a href="#synchronizacja">Otwórz</a></div>
+{/if}
+{#if stan.przypomnijEksport && !($sync.odblokowane && $sync.polaczone)}
   <div class="dymek-eksport nie-drukuj" role="status">
     Baza kupców jest tylko w tej przeglądarce. Zapisz kopię na dysku.
     <div class="przyciski" style="margin-top:6px">
